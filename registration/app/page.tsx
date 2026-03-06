@@ -1,65 +1,202 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Image from "next/image";
+import { useState } from "react";
+
+export default function Register() {
+  const [members, setMembers] = useState([{ name: "", email: "" }]);
+
+  const addMember = () => {
+    setMembers([...members, { name: "", email: "" }]);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;600&display=swap');
+        
+        .font-bungee { font-family: 'Bungee', cursive; }
+        .font-space { font-family: 'Space Grotesk', sans-serif; }
+
+        .form-card {
+          width: 420px;
+          padding: 40px 40px 40px 40px;
+        }
+
+        .title-img {
+          width: 460px;
+          height: auto;
+        }
+
+        @media (max-width: 480px) {
+          .form-card {
+            width: 92vw;
+            padding: 32px 20px 28px 20px;
+          }
+          .title-img {
+            width: 88vw;
+          }
+          .form-card h2 {
+            font-size: 1.15rem !important;
+          }
+          .btn-row {
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+          }
+          .btn-row button {
+            text-align: center;
+          }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+          .form-card {
+            width: 78vw;
+            max-width: 480px;
+            padding: 36px 32px 32px 32px;
+          }
+          .title-img {
+            width: 75vw;
+            max-width: 480px;
+          }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+          .form-card {
+            width: 460px;
+          }
+          .title-img {
+            width: 480px;
+          }
+        }
+      `}</style>
+
+      <div
+        className="min-h-screen w-full flex items-center justify-center bg-cover bg-center font-space"
+        style={{ backgroundImage: "url('/registrationBG.png')", padding: "60px 16px" }}
+      >
+        <div className="flex flex-col items-center">
+
+          {/* Title */}
+          <div style={{ zIndex: 10, marginBottom: "-40px" }}>
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src="/mainTitle.png"
+              alt="Ninja's Got Talent"
+              width={460}
+              height={130}
+              priority
+              className="title-img"
+              style={{ width: "100%", height: "auto" }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </div>
+
+          {/* Form Card */}
+          <div
+            className="form-card backdrop-blur-md rounded-2xl text-white shadow-xl font-space"
+            style={{
+              backgroundColor: "rgba(0,0,0,0.55)",
+              position: "relative",
+              zIndex: 5,
+            }}
           >
-            Documentation
-          </a>
+            <h2
+              className="text-center mb-5 text-white font-bungee"
+              style={{ fontSize: "1.5rem" }}
+            >
+              REGISTRATION FORM
+            </h2>
+
+            <hr style={{ borderColor: "rgba(255,255,255,0.25)", marginBottom: "20px" }} />
+
+            <div className="mb-4">
+              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                Team Name
+              </label>
+              <input
+                type="text"
+                placeholder="Coding Ninjas"
+                className="w-full px-4 py-1 rounded-full text-black outline-none"
+                style={{ backgroundColor: "rgba(255,255,255,0.70)" }}
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                Password
+              </label>
+              <input
+                type="password"
+                className="w-full px-4 py-1 rounded-full text-black outline-none"
+                style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                Leader Name
+              </label>
+              <input
+                type="text"
+                className="w-full px-4 py-1 rounded-full text-black outline-none"
+                style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                Leader Email ID
+              </label>
+              <input
+                type="email"
+                className="w-full px-4 py-1 rounded-full text-black outline-none"
+                style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+              />
+            </div>
+
+            {members.map((_, index) => (
+              <div key={index}>
+                <div className="mb-4">
+                  <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                    Member Name
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-1 rounded-full text-black outline-none"
+                    style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
+                    Member Email ID
+                  </label>
+                  <input
+                    type="email"
+                    className="w-full px-4 py-1 rounded-full text-black outline-none"
+                    style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+                  />
+                </div>
+              </div>
+            ))}
+
+            <div className="flex justify-between mt-6 btn-row">
+              <button
+                onClick={addMember}
+                className="px-6 py-2 rounded-full text-white shadow-md font-bungee"
+                style={{ backgroundColor: "#9F5547", fontSize: "1rem", letterSpacing: "0.05em" }}
+              >
+                ADD MEMBER
+              </button>
+              <button
+                className="px-6 py-2 rounded-full text-white shadow-md font-bungee"
+                style={{ backgroundColor: "#C08619", fontSize: "1rem", letterSpacing: "0.05em" }}
+              >
+                REGISTER
+              </button>
+            </div>
+          </div>
+
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

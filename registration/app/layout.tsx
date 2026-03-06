@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import localFont from "next/font/local";
+
+const bungeeFont = localFont({
+  src: "./fonts/BungeeInline.ttf",
+  variable: "--font-bungee"
+});
+
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk.ttf",
+  variable: "--font-space"
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,7 +36,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${bungeeFont.variable} ${spaceGrotesk.variable}`}
       >
         {children}
       </body>
