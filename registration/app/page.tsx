@@ -26,10 +26,30 @@ export default function Register() {
     leaderEmail: "",
   });
 
+  const [toast, setToast] = useState<{
+    message: string;
+    type: "success" | "error" | null;
+  }>({
+    message: "",
+    type: null,
+  });
+
   const SCRIPT_URL =
     "https://script.google.com/macros/s/AKfycbz29yW-M75IJa0uFpZVqOu77lhNG7-e2ppC_LMvVV5wKZ6r3jWtFWscJYy8BGbpj6duMA/exec";
 
+  const showToast = (message: string, type: "success" | "error") => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast({ message: "", type: null });
+    }, 3000);
+  };
+
   const addMember = () => {
+    if (members.length >= 4) {
+      showToast("🚫 Maximum 4 members allowed", "error");
+      return;
+    }
+
     setMembers([...members, { name: "", email: "" }]);
   };
 
@@ -52,36 +72,52 @@ export default function Register() {
     setMembers(updatedMembers);
   };
 
-const handleSubmit = async () => {
-  const payload = {
-    ...formData,
-    members,
+  const handleSubmit = async () => {
+
+    if (
+      !formData.teamName ||
+      !formData.password ||
+      !formData.leaderName ||
+      !formData.leaderEmail
+    ) {
+      showToast("⚠️ Please fill all leader details", "error");
+      return;
+    }
+
+    if (!members[0].name || !members[0].email) {
+      showToast("👥 At least one team member is required", "error");
+      return;
+    }
+
+    const payload = {
+      ...formData,
+      members,
+    };
+
+    try {
+
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload),
+      });
+
+      showToast("🎉 Registration Submitted Successfully!", "success");
+
+      setFormData({
+        teamName: "",
+        password: "",
+        leaderName: "",
+        leaderEmail: "",
+      });
+
+      setMembers([{ name: "", email: "" }]);
+
+    } catch (error) {
+      console.error(error);
+      showToast("❌ Submission Failed. Try again.", "error");
+    }
   };
-
-  try {
-
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      body: JSON.stringify(payload),
-    });
-
-    alert("Registration Submitted!");
-
-    setFormData({
-      teamName: "",
-      password: "",
-      leaderName: "",
-      leaderEmail: "",
-    });
-
-    setMembers([{ name: "", email: "" }]);
-
-  } catch (error) {
-    console.error(error);
-    alert("Submission Failed");
-  }
-};
 
   return (
     <>
@@ -180,9 +216,7 @@ const handleSubmit = async () => {
             <hr style={{ borderColor: "rgba(255,255,255,0.25)", marginBottom: "20px" }} />
 
             <div className="mb-4">
-              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                Team Name
-              </label>
+              <label className="block font-bold mb-1 font-space">Team Name</label>
               <input
                 type="text"
                 name="teamName"
@@ -195,9 +229,7 @@ const handleSubmit = async () => {
             </div>
 
             <div className="mb-4">
-              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                Password
-              </label>
+              <label className="block font-bold mb-1 font-space">Password</label>
               <input
                 type="password"
                 name="password"
@@ -209,9 +241,7 @@ const handleSubmit = async () => {
             </div>
 
             <div className="mb-4">
-              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                Leader Name
-              </label>
+              <label className="block font-bold mb-1 font-space">Leader Name</label>
               <input
                 type="text"
                 name="leaderName"
@@ -223,9 +253,7 @@ const handleSubmit = async () => {
             </div>
 
             <div className="mb-4">
-              <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                Leader Email ID
-              </label>
+              <label className="block font-bold mb-1 font-space">Leader Email ID</label>
               <input
                 type="email"
                 name="leaderEmail"
@@ -239,9 +267,7 @@ const handleSubmit = async () => {
             {members.map((member, index) => (
               <div key={index}>
                 <div className="mb-4">
-                  <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                    Member Name
-                  </label>
+                  <label className="block font-bold mb-1 font-space">Member Name</label>
                   <input
                     type="text"
                     value={member.name}
@@ -254,9 +280,7 @@ const handleSubmit = async () => {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
-                    Member Email ID
-                  </label>
+                  <label className="block font-bold mb-1 font-space">Member Email ID</label>
                   <input
                     type="email"
                     value={member.email}
@@ -275,7 +299,7 @@ const handleSubmit = async () => {
                 type="button"
                 onClick={addMember}
                 className="px-6 py-2 rounded-full text-white shadow-md font-bungee cursor-pointer"
-                style={{ backgroundColor: "#9F5547", fontSize: "1rem", letterSpacing: "0.05em" }}
+                style={{ backgroundColor: "#9F5547", fontSize: "1rem" }}
               >
                 ADD MEMBER
               </button>
@@ -284,7 +308,7 @@ const handleSubmit = async () => {
                 type="button"
                 onClick={handleSubmit}
                 className="px-6 py-2 rounded-full text-white shadow-md font-bungee cursor-pointer"
-                style={{ backgroundColor: "#C08619", fontSize: "1rem", letterSpacing: "0.05em" }}
+                style={{ backgroundColor: "#C08619", fontSize: "1rem" }}
               >
                 REGISTER
               </button>
@@ -292,6 +316,18 @@ const handleSubmit = async () => {
 
           </div>
         </div>
+
+        {toast.message && (
+          <div
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-xl text-white shadow-lg font-space"
+            style={{
+              backgroundColor: toast.type === "success" ? "#16a34a" : "#dc2626",
+              zIndex: 999,
+            }}
+          >
+            {toast.message}
+          </div>
+        )}
       </div>
     </>
   );
