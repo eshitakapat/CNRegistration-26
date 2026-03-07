@@ -3,12 +3,85 @@
 import Image from "next/image";
 import { useState } from "react";
 
+type Member = {
+  name: string;
+  email: string;
+};
+
+type FormData = {
+  teamName: string;
+  password: string;
+  leaderName: string;
+  leaderEmail: string;
+};
+
 export default function Register() {
-  const [members, setMembers] = useState([{ name: "", email: "" }]);
+
+  const [members, setMembers] = useState<Member[]>([{ name: "", email: "" }]);
+
+  const [formData, setFormData] = useState<FormData>({
+    teamName: "",
+    password: "",
+    leaderName: "",
+    leaderEmail: "",
+  });
+
+  const SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbz29yW-M75IJa0uFpZVqOu77lhNG7-e2ppC_LMvVV5wKZ6r3jWtFWscJYy8BGbpj6duMA/exec";
 
   const addMember = () => {
     setMembers([...members, { name: "", email: "" }]);
   };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleMemberChange = (
+    index: number,
+    field: "name" | "email",
+    value: string
+  ) => {
+    const updatedMembers = [...members];
+    updatedMembers[index][field] = value;
+    setMembers(updatedMembers);
+  };
+
+const handleSubmit = async () => {
+  const payload = {
+    ...formData,
+    members,
+  };
+
+  try {
+
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify(payload),
+    });
+
+    alert("Registration Submitted!");
+
+    setFormData({
+      teamName: "",
+      password: "",
+      leaderName: "",
+      leaderEmail: "",
+    });
+
+    setMembers([{ name: "", email: "" }]);
+
+  } catch (error) {
+    console.error(error);
+    alert("Submission Failed");
+  }
+};
 
   return (
     <>
@@ -77,7 +150,6 @@ export default function Register() {
       >
         <div className="flex flex-col items-center">
 
-          {/* Title */}
           <div style={{ zIndex: 10, marginBottom: "-40px" }}>
             <Image
               src="/mainTitle.png"
@@ -90,7 +162,6 @@ export default function Register() {
             />
           </div>
 
-          {/* Form Card */}
           <div
             className="form-card backdrop-blur-md rounded-2xl text-white shadow-xl font-space"
             style={{
@@ -114,6 +185,9 @@ export default function Register() {
               </label>
               <input
                 type="text"
+                name="teamName"
+                value={formData.teamName}
+                onChange={handleChange}
                 placeholder="Coding Ninjas"
                 className="w-full px-4 py-1 rounded-full text-black outline-none"
                 style={{ backgroundColor: "rgba(255,255,255,0.70)" }}
@@ -126,6 +200,9 @@ export default function Register() {
               </label>
               <input
                 type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
                 className="w-full px-4 py-1 rounded-full text-black outline-none"
                 style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
               />
@@ -137,6 +214,9 @@ export default function Register() {
               </label>
               <input
                 type="text"
+                name="leaderName"
+                value={formData.leaderName}
+                onChange={handleChange}
                 className="w-full px-4 py-1 rounded-full text-black outline-none"
                 style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
               />
@@ -148,12 +228,15 @@ export default function Register() {
               </label>
               <input
                 type="email"
+                name="leaderEmail"
+                value={formData.leaderEmail}
+                onChange={handleChange}
                 className="w-full px-4 py-1 rounded-full text-black outline-none"
                 style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
               />
             </div>
 
-            {members.map((_, index) => (
+            {members.map((member, index) => (
               <div key={index}>
                 <div className="mb-4">
                   <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
@@ -161,16 +244,25 @@ export default function Register() {
                   </label>
                   <input
                     type="text"
+                    value={member.name}
+                    onChange={(e) =>
+                      handleMemberChange(index, "name", e.target.value)
+                    }
                     className="w-full px-4 py-1 rounded-full text-black outline-none"
                     style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
                   />
                 </div>
+
                 <div className="mb-4">
                   <label className="block font-bold mb-1 font-space" style={{ fontSize: "0.95rem" }}>
                     Member Email ID
                   </label>
                   <input
                     type="email"
+                    value={member.email}
+                    onChange={(e) =>
+                      handleMemberChange(index, "email", e.target.value)
+                    }
                     className="w-full px-4 py-1 rounded-full text-black outline-none"
                     style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
                   />
@@ -180,21 +272,25 @@ export default function Register() {
 
             <div className="flex justify-between mt-6 btn-row">
               <button
+                type="button"
                 onClick={addMember}
-                className="px-6 py-2 rounded-full text-white shadow-md font-bungee"
+                className="px-6 py-2 rounded-full text-white shadow-md font-bungee cursor-pointer"
                 style={{ backgroundColor: "#9F5547", fontSize: "1rem", letterSpacing: "0.05em" }}
               >
                 ADD MEMBER
               </button>
+
               <button
-                className="px-6 py-2 rounded-full text-white shadow-md font-bungee"
+                type="button"
+                onClick={handleSubmit}
+                className="px-6 py-2 rounded-full text-white shadow-md font-bungee cursor-pointer"
                 style={{ backgroundColor: "#C08619", fontSize: "1rem", letterSpacing: "0.05em" }}
               >
                 REGISTER
               </button>
             </div>
-          </div>
 
+          </div>
         </div>
       </div>
     </>
